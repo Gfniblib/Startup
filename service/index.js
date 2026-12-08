@@ -18,6 +18,7 @@ const {
   addScore,
   getHighScores,
 } = require('./database');
+const { peerProxy } = require('./peerProxy.js');
 
 const authCookieName = 'token';
 

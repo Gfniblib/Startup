@@ -6,6 +6,11 @@ function peerProxy(httpServer) {
 
   socketServer.on('connection', (socket) => {
     socket.isAlive = true;
+    broadcastPlayerCount(socketServer);
+
+    socket.on('close', () => {
+      broadcastPlayerCount(socketServer);
+    });
 
     // Forward messages to everyone except the sender
     socket.on('message', function message(data) {
@@ -31,6 +36,23 @@ function peerProxy(httpServer) {
       client.ping();
     });
   }, 10000);
+}
+
+function broadcastPlayerCount(socketServer) {
+  const count = Array.from(socketServer.clients)
+    .filter((client) => client.readyState === WebSocket.OPEN)
+    .length;
+  const message = JSON.stringify({
+    from: 'server',
+    type: 'playerCount',
+    value: { count },
+  });
+
+  socketServer.clients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(message);
+    }
+  });
 }
 
 module.exports = { peerProxy };

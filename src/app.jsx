@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './app.css';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { Card, Col, Container, Nav, Row } from 'react-bootstrap';
 import { Login } from './login/login';
 import { Game } from './game/game';
+import { GameEvent, GameNotifier } from './game/gameNotifier';
 import { Leaderboard } from './leaderboard/leaderboard';
 import { Character } from './game/gameComponent';
 
@@ -12,6 +13,25 @@ export default function App() {
   const [accountName, setAccountName] = useState('');
   const [playerCharacter, setPlayerCharacter] = useState(null);
   const [characterSaveError, setCharacterSaveError] = useState('');
+  const [playerCount, setPlayerCount] = useState(0);
+
+  useEffect(() => {
+    function handlePlayerCount(event) {
+      if (event.type === GameEvent.PlayerCount && Number.isInteger(event.value?.count)) {
+        setPlayerCount(event.value.count);
+      }
+    }
+
+    GameNotifier.addHandler(handlePlayerCount);
+    const currentCount = [...GameNotifier.events]
+      .reverse()
+      .find((event) => event.type === GameEvent.PlayerCount);
+    if (currentCount) {
+      handlePlayerCount(currentCount);
+    }
+
+    return () => GameNotifier.removeHandler(handlePlayerCount);
+  }, []);
 
   async function handleAccountAuthenticated(username) {
     setAccountName(username);
@@ -218,8 +238,13 @@ export default function App() {
                 </Row>
             </Container>
 
-            <footer className="site-footer text-center py-3">
-                <p className="mb-0">&copy; 2026 Lorebound no copyrights here. No rights reserved.</p>
+            <footer className="site-footer py-3">
+                <Container>
+                    <div className="d-flex flex-column flex-sm-row justify-content-sm-between align-items-center gap-1">
+                        <p className="mb-0">&copy; 2026 Lorebound no copyrights here. No rights reserved.</p>
+                        <p className="mb-0">Players online: {playerCount}</p>
+                    </div>
+                </Container>
             </footer>
         </div>
     </BrowserRouter>

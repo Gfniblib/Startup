@@ -2,6 +2,7 @@ const GameEvent = {
   System: 'system',
   End: 'gameEnd',
   Start: 'gameStart',
+  PlayerCount: 'playerCount',
 };
 
 class EventMessage {
@@ -28,7 +29,8 @@ class GameEventNotifier {
     };
     this.socket.onmessage = async (msg) => {
       try {
-        const event = JSON.parse(await msg.data.text());
+        const data = typeof msg.data === 'string' ? msg.data : await msg.data.text();
+        const event = JSON.parse(data);
         this.receiveEvent(event);
       } catch {}
     };
@@ -44,16 +46,13 @@ class GameEventNotifier {
   }
 
   removeHandler(handler) {
-    this.handlers.filter((h) => h !== handler);
+    this.handlers = this.handlers.filter((h) => h !== handler);
   }
 
   receiveEvent(event) {
     this.events.push(event);
-
-    this.events.forEach((e) => {
-      this.handlers.forEach((handler) => {
-        handler(e);
-      });
+    this.handlers.forEach((handler) => {
+      handler(event);
     });
   }
 }
