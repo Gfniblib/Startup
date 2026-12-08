@@ -1,6 +1,7 @@
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 require('dotenv').config();
+const http = require('http');
 const express = require('express');
 const uuid = require('uuid');
 const app = express();
@@ -224,7 +225,10 @@ function setAuthCookie(res, authToken) {
   });
 }
 
-app.listen(port, () => {
+const server = http.createServer(app);
+peerProxy(server);
+
+server.listen(port, () => {
   console.log(`Listening on port ${port}`);
   if (!weatherApiKey) {
     console.error('OPENWEATHER_API_KEY is not set; weather updates are disabled.');
