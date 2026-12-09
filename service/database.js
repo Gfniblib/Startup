@@ -77,6 +77,17 @@ function getCharacter(characterId) {
   return characterCollection.findOne({ _id: new ObjectId(characterId) });
 }
 
+function getAliveCharacters(excludeCharacterId) {
+  const query = { currentHp: { $gt: 0 } };
+  if (excludeCharacterId) {
+    query._id = { $ne: new ObjectId(excludeCharacterId) };
+  }
+
+  return characterCollection.find(query, {
+    projection: { _id: 0, userId: 0 },
+  }).toArray();
+}
+
 async function updateCharacter(characterId, character) {
   const updates = { ...character };
   delete updates._id;
@@ -147,6 +158,7 @@ module.exports = {
   updateUserRemoveAuth,
   addCharacter,
   getCharacter,
+  getAliveCharacters,
   updateCharacter,
   deleteCharacter,
   addScore,

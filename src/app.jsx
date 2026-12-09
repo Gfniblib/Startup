@@ -226,6 +226,7 @@ export default function App() {
                                 element={(
                                     <Game
                                         playerCharacter={playerCharacter}
+                                        isAuthenticated={Boolean(accountName)}
                                         onCharacterCreated={handleCharacterCreated}
                                         onCharacterUpdated={handleCharacterUpdated}
                                         onCharacterDefeated={handleCharacterDefeated}

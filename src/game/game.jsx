@@ -14,6 +14,7 @@ import {
 
 export function Game({
   playerCharacter,
+  isAuthenticated = false,
   onCharacterCreated,
   onCharacterUpdated,
   onCharacterDefeated,
@@ -177,6 +178,45 @@ export function Game({
       );
     }
 
+    let partyLoadMessage = '';
+    let databaseCompanions = [];
+    if (isAuthenticated) {
+      try {
+        const response = await fetch('/api/characters/alive', {
+          credentials: 'same-origin',
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.msg || 'Unable to load living characters.');
+        }
+        if (!Array.isArray(data)) {
+          throw new Error('The living character list was invalid.');
+        }
+
+        const companions = data.map(restorePartyMember);
+        const playerLevel = Number(playerCharacter.level) || 1;
+        const nearbyCompanions = companions.filter(
+          (companion) => Math.abs(Number(companion.level) - playerLevel) <= 2
+        );
+        const matchingLevel = shuffleCharacters(
+          nearbyCompanions.filter((companion) => Number(companion.level) === playerLevel)
+        );
+        const otherLevels = shuffleCharacters(
+          nearbyCompanions.filter((companion) => Number(companion.level) !== playerLevel)
+        );
+        databaseCompanions = [...matchingLevel, ...otherLevels].slice(0, 3);
+      } catch (error) {
+        const message = error instanceof Error
+          ? error.message
+          : 'Unable to load living characters.';
+        partyLoadMessage = `${message} Using premade companions.`;
+      }
+    }
+
+    const premadeCompanions = createSamplePartyMembers(playerCharacter.level)
+      .slice(0, 3 - databaseCompanions.length);
+    const partyCompanions = [...databaseCompanions, ...premadeCompanions];
+
     playerCharacter.initiative = 0;
 
     // TODO base enemies off of player strength and location
@@ -191,7 +231,7 @@ export function Game({
       weather: battleWeather,
       playerCharacters: [
         playerCharacter,
-        ...createSamplePartyMembers(playerCharacter.level),
+        ...partyCompanions,
       ],
       enemies: Array.from({ length: 4 }, () => {
         const { EnemyType, displayName } = enemyTypes[
@@ -204,7 +244,7 @@ export function Game({
     });
 
     setBattle(battle);
-    setBattleMessage('');
+    setBattleMessage(partyLoadMessage);
     setBattleEnded(false);
     setSelectingSkill(false);
     setSelectingAlly(false);
@@ -428,6 +468,30 @@ export function Game({
         </form>
       </Card>
     );
+  }
+
+  function restorePartyMember(savedCharacter) {
+    const character = new Character(
+      savedCharacter.name,
+      savedCharacter.heroClass,
+      savedCharacter.race
+    );
+    Object.assign(character, savedCharacter, {
+      initiative: 0,
+      initiativeTieBreaker: Math.random(),
+      isDefending: false,
+    });
+    character.refreshSkills();
+    return character;
+  }
+
+  function shuffleCharacters(characters) {
+    const shuffled = [...characters];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    }
+    return shuffled;
   }
 
   return (

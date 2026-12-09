@@ -13,6 +13,7 @@ const {
   updateUserRemoveAuth,
   addCharacter,
   getCharacter,
+  getAliveCharacters,
   updateCharacter,
   deleteCharacter,
   addScore,
@@ -104,6 +105,11 @@ apiRouter.get('/character', verifyAuth, async (req, res) => {
   const characterId = req.user.characterIds?.[0];
   const character = await getCharacter(characterId);
   res.send({ character });
+});
+
+apiRouter.get('/characters/alive', verifyAuth, async (req, res) => {
+  const characterId = req.user.characterIds?.[0];
+  res.send(await getAliveCharacters(characterId));
 });
 
 apiRouter.put('/character', verifyAuth, async (req, res) => {
