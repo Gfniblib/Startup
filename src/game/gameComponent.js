@@ -1,3 +1,5 @@
+const maxWindSpeedForBonus = 20;
+
 export class Character {
 
   // Create Character from ancestor option TODO
@@ -5,6 +7,7 @@ export class Character {
     this.name = name;
     this.heroClass = heroClass;
     this.race = race;
+    this.devotion = null;
     this.level = 1;
     this.xp = 0;
     this.xpToNextLevel = 100 * this.level ** 1.2;
@@ -285,13 +288,13 @@ export class Battle {
       .sort((a, b) => {
         const aTicksRemaining = a.initiative >= 1000
           ? 0
-          : a.spd > 0
-            ? (1000 - a.initiative) / a.spd
+          : this.getInitiativeGain(a) > 0
+            ? (1000 - a.initiative) / this.getInitiativeGain(a)
             : Infinity;
         const bTicksRemaining = b.initiative >= 1000
           ? 0
-          : b.spd > 0
-            ? (1000 - b.initiative) / b.spd
+          : this.getInitiativeGain(b) > 0
+            ? (1000 - b.initiative) / this.getInitiativeGain(b)
             : Infinity;
 
         return aTicksRemaining - bTicksRemaining
@@ -310,8 +313,8 @@ export class Battle {
         entity,
         ticksUntilReady: entity.initiative >= 1000
           ? 0
-          : entity.spd > 0
-            ? (1000 - entity.initiative) / entity.spd
+          : this.getInitiativeGain(entity) > 0
+            ? (1000 - entity.initiative) / this.getInitiativeGain(entity)
             : Infinity,
       }))
       .filter((candidate) => Number.isFinite(candidate.ticksUntilReady))
@@ -324,12 +327,51 @@ export class Battle {
 
     const { entity: actor, ticksUntilReady } = nextActors[0];
     aliveEntities.forEach((entity) => {
-      entity.initiative += entity.spd * ticksUntilReady;
+      entity.initiative += this.getInitiativeGain(entity) * ticksUntilReady;
     });
     actor.initiative = Math.max(1000, actor.initiative);
     actor.isDefending = false;
+    this.applyTurnPassive(actor);
     this.currentTurn = actor;
     return actor;
+  }
+
+  getInitiativeGain(entity) {
+    let multiplier = 1;
+    if (this.playerCharacters.includes(entity) && entity.devotion === 'Wind') {
+      const windSpeed = Number(this.weather?.windSpeed);
+      if (Number.isFinite(windSpeed)) {
+        multiplier += 0.2 * Math.min(1, Math.max(0, windSpeed / maxWindSpeedForBonus));
+      }
+    }
+
+    return entity.spd * multiplier;
+  }
+
+  applyTurnPassive(entity) {
+    if (!this.playerCharacters.includes(entity)) {
+      return;
+    }
+
+    if (entity.devotion === 'Sun') {
+      const temperature = Number(this.weather?.temperature);
+      if (Number.isFinite(temperature)) {
+        const healing = 3 * Math.min(1, Math.max(0, (temperature - 30) / 70));
+        entity.currentHp = Math.min(
+          entity.hp,
+          Math.round((entity.currentHp + healing) * 100) / 100
+        );
+      }
+    } else if (entity.devotion === 'Rain') {
+      const humidity = Number(this.weather?.humidity);
+      if (Number.isFinite(humidity)) {
+        const mana = 2 * Math.min(1, Math.max(0, humidity / 100));
+        entity.currentMp = Math.min(
+          entity.mp,
+          Math.round((entity.currentMp + mana) * 100) / 100
+        );
+      }
+    }
   }
 
   finishTurn() {
@@ -346,6 +388,17 @@ export class Battle {
   attack(attacker, defender, damageMultiplier = 1, attackStat) {
     if (attacker.currentHp <= 0 || defender.currentHp <= 0) {
       throw new Error('Attacker and defender must be alive.');
+    }
+
+    const cloudyWeather = typeof this.weather?.description === 'string'
+      && this.weather.description.toLowerCase().includes('cloud');
+    if (
+      this.playerCharacters.includes(defender)
+      && defender.devotion === 'Cloud'
+      && cloudyWeather
+      && Math.random() < 0.1
+    ) {
+      return 0;
     }
 
     const attack = attackStat ? attacker[attackStat] : attacker.atk ?? attacker.str;
