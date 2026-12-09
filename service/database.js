@@ -16,6 +16,7 @@ const scoreCollection = db.collection('score');
     await characterCollection.createIndex({ userId: 1 });
     await scoreCollection.createIndex({ score: -1 });
     await scoreCollection.createIndex({ userId: 1, createdAt: -1 });
+    await scoreCollection.createIndex({ status: 1, characterId: 1 });
     console.log(`Connect to database`);
   } catch (ex) {
     console.log(`Unable to connect to database with ${url} because ${ex.message}`);
@@ -77,12 +78,20 @@ function getCharacter(characterId) {
   return characterCollection.findOne({ _id: new ObjectId(characterId) });
 }
 
-function getAliveCharacters(excludeCharacterId) {
-  const query = { currentHp: { $gt: 0 } };
+async function getAliveCharacters(excludeCharacterId) {
+  const archivedCharacterIds = await scoreCollection.distinct('characterId', {
+    status: { $in: ['dead', 'deleted'] },
+    characterId: { $exists: true },
+  });
+  const excludedIds = [...archivedCharacterIds];
   if (excludeCharacterId) {
-    query._id = { $ne: new ObjectId(excludeCharacterId) };
+    excludedIds.push(new ObjectId(excludeCharacterId));
   }
 
+  const query = {
+    currentHp: { $gt: 0 },
+    _id: { $nin: excludedIds },
+  };
   return characterCollection.find(query, {
     projection: { userId: 0 },
   }).toArray();
