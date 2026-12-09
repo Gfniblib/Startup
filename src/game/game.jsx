@@ -193,7 +193,9 @@ export function Game({
           throw new Error('The living character list was invalid.');
         }
 
-        const companions = data.map(restorePartyMember);
+        const companions = data
+          .filter((savedCharacter) => !isSameCharacter(savedCharacter, playerCharacter))
+          .map(restorePartyMember);
         const playerLevel = Number(playerCharacter.level) || 1;
         const nearbyCompanions = companions.filter(
           (companion) => Math.abs(Number(companion.level) - playerLevel) <= 2
@@ -499,6 +501,16 @@ export function Game({
       [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
     }
     return shuffled;
+  }
+
+  function isSameCharacter(candidate, playerCharacter) {
+    if (candidate._id && playerCharacter._id) {
+      return String(candidate._id) === String(playerCharacter._id);
+    }
+
+    return candidate.name === playerCharacter.name
+      && candidate.heroClass === playerCharacter.heroClass
+      && candidate.race === playerCharacter.race;
   }
 
   return (

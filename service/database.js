@@ -84,7 +84,7 @@ function getAliveCharacters(excludeCharacterId) {
   }
 
   return characterCollection.find(query, {
-    projection: { _id: 0, userId: 0 },
+    projection: { userId: 0 },
   }).toArray();
 }
 
