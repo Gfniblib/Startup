@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './game.css';
-import { Alert, Card, Col, Row } from 'react-bootstrap';
+import { Alert, Card, Col, OverlayTrigger, Row, Tooltip } from 'react-bootstrap';
 import {
   Battle,
   Character,
@@ -614,22 +614,28 @@ export function Game({
                   <div>
                     <div className="battle-action-grid">
                       {currentTurn.skills.map((skill) => (
-                        <button
-                          className="battle-action-button"
+                        <OverlayTrigger
                           key={skill.id}
-                          type="button"
-                          disabled={currentTurn.currentMp < skill.mpCost}
-                          onClick={() => selectSkill(skill)}
+                          placement="top"
+                          trigger={['hover', 'focus']}
+                          overlay={<Tooltip id={`skill-tooltip-${skill.id}`}>{skill.tooltip}</Tooltip>}
                         >
-                          {skill.name} ({skill.mpCost} MP)
-                        </button>
+                          <span
+                            className="skill-tooltip-trigger"
+                            tabIndex={currentTurn.currentMp < skill.mpCost ? 0 : undefined}
+                          >
+                            <button
+                              className="battle-action-button"
+                              type="button"
+                              disabled={currentTurn.currentMp < skill.mpCost}
+                              onClick={() => selectSkill(skill)}
+                            >
+                              {skill.name} ({skill.mpCost} MP)
+                            </button>
+                          </span>
+                        </OverlayTrigger>
                       ))}
                     </div>
-                    {currentTurn.skills.map((skill) => (
-                      <p className="battle-action-prompt" key={`${skill.id}-description`}>
-                        {skill.description}
-                      </p>
-                    ))}
                     <button
                       className="battle-action-cancel"
                       type="button"

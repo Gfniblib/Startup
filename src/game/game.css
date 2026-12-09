@@ -71,6 +71,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.skill-tooltip-trigger {
+  display: block;
+}
+
+.skill-tooltip-trigger .battle-action-button {
+  width: 100%;
+}
+
 .battle-action-button,
 .battle-action-cancel {
   background: #ffffff;

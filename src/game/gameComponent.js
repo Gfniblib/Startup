@@ -49,7 +49,7 @@ function getClassSkills(heroClass, level = 1) {
       {
         id: 'power-strike',
         name: 'Power Strike',
-        description: 'Deal STR × 1.5 physical damage. Costs 5 MP.',
+        tooltip: 'Deal STR × 1.5 physical damage. Costs 5 MP.',
         target: 'enemy',
         mpCost: 5,
         damageMultiplier: 1.5,
@@ -57,7 +57,7 @@ function getClassSkills(heroClass, level = 1) {
       {
         id: 'sunder-armor',
         name: 'Sunder Armor',
-        description: 'Reduce one enemy DEF by 10% for the battle. Costs 8 MP.',
+        tooltip: 'Reduce one enemy DEF by 10% for the battle. Costs 8 MP.',
         target: 'enemy',
         mpCost: 8,
         effect: 'reduceDefense',
@@ -67,14 +67,14 @@ function getClassSkills(heroClass, level = 1) {
       {
         id: 'mend',
         name: 'Mend',
-        description: 'Restore 10 HP plus healing based on INT. Costs 5 MP.',
+        tooltip: 'Restore 10 HP plus healing based on INT. Costs 5 MP.',
         target: 'ally',
         mpCost: 5,
       },
       {
         id: 'party-heal',
         name: 'Party Heal',
-        description: 'Restore INT × 0.3 HP to each living ally. Costs 10 MP.',
+        tooltip: 'Restore INT × 0.3 HP to each living ally. Costs 10 MP.',
         target: 'allAllies',
         mpCost: 10,
         healingMultiplier: 0.3,
@@ -84,7 +84,7 @@ function getClassSkills(heroClass, level = 1) {
       {
         id: 'arcane-blast',
         name: 'Arcane Blast',
-        description: 'Deal INT × 2 magic damage. Costs 5 MP.',
+        tooltip: 'Deal INT × 2 magic damage. Costs 7 MP.',
         target: 'enemy',
         mpCost: 7,
         attackStat: 'int',
@@ -93,7 +93,7 @@ function getClassSkills(heroClass, level = 1) {
       {
         id: 'arcane-barrage',
         name: 'Arcane Barrage',
-        description: 'Hit random enemies 3 times for INT × 0.7 damage each. Costs 8 MP.',
+        tooltip: 'Hit random enemies 3 times for INT × 0.7 damage each. Costs 8 MP.',
         target: 'randomEnemies',
         mpCost: 8,
         attackStat: 'int',
@@ -105,7 +105,7 @@ function getClassSkills(heroClass, level = 1) {
       {
         id: 'volley',
         name: 'Volley',
-        description: 'Deal STR × 2 damage to all enemies. Costs 5 MP.',
+        tooltip: 'Deal STR × 1.2 damage to all enemies. Costs 8 MP.',
         target: 'allEnemies',
         mpCost: 8,
         damageMultiplier: 1.2,
@@ -113,7 +113,7 @@ function getClassSkills(heroClass, level = 1) {
       {
         id: 'double-shot',
         name: 'Double Shot',
-        description: 'Hit one enemy twice for STR × 1 damage each. Costs 7 MP.',
+        tooltip: 'Hit one enemy twice for STR × 1 damage each. Costs 7 MP.',
         target: 'enemy',
         mpCost: 7,
         damageMultiplier: 1,
