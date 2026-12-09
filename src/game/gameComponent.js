@@ -41,9 +41,10 @@ function getClassSkills(heroClass) {
     Warrior: {
       id: 'power-strike',
       name: 'Power Strike',
-      description: 'Deal 50% more physical damage. Costs 5 MP.',
+      description: 'Deal STR × 1.5 physical damage. Costs 5 MP.',
       target: 'enemy',
       mpCost: 5,
+      damageMultiplier: 1.5,
     },
     Cleric: {
       id: 'mend',
@@ -55,16 +56,19 @@ function getClassSkills(heroClass) {
     Mage: {
       id: 'arcane-blast',
       name: 'Arcane Blast',
-      description: 'Deal magic damage based on INT and the enemy WIL. Costs 5 MP.',
+      description: 'Deal INT × 2 magic damage. Costs 5 MP.',
       target: 'enemy',
-      mpCost: 5,
+      mpCost: 7,
+      attackStat: 'int',
+      damageMultiplier: 2,
     },
     Ranger: {
       id: 'volley',
       name: 'Volley',
-      description: 'Deal damage to all enemies based on STR. Costs 5 MP.',
+      description: 'Deal STR × 2 damage to all enemies. Costs 5 MP.',
       target: 'allEnemies',
-      mpCost: 5,
+      mpCost: 8,
+      damageMultiplier: 1.2,
     },
   };
 
@@ -289,17 +293,23 @@ export class Battle {
     return this.tick();
   }
 
-  attack(attacker, defender, damageMultiplier = 1) {
+  attack(attacker, defender, damageMultiplier = 1, attackStat) {
     if (attacker.currentHp <= 0 || defender.currentHp <= 0) {
       throw new Error('Attacker and defender must be alive.');
     }
 
-    const attack = attacker.atk ?? attacker.str;
+    const attack = attackStat ? attacker[attackStat] : attacker.atk ?? attacker.str;
     const defense = defender.def ?? defender.con;
-    const baseDamage = Math.max(1, 5 * (attack - defense * 0.5)) * damageMultiplier;
+    const baseDamage = Math.max(1, attack * damageMultiplier);
+    const defenseMultiplier = 100 / (100 + Math.max(0, defense));
     const variation = 0.9 + Math.random() * 0.2;
-    const damage = Math.round(baseDamage * variation * 100) / 100
-      * (defender.isDefending ? 0.5 : 1);
+    const damage = Math.round(
+      baseDamage
+      * defenseMultiplier
+      * variation
+      * (defender.isDefending ? 0.5 : 1)
+      * 100
+    ) / 100;
 
     defender.currentHp = Math.max(
       0,
@@ -331,9 +341,9 @@ export class Battle {
 
     actor.currentMp -= skill.mpCost;
 
-    if (skill.id === 'power-strike') {
-      const damage = this.attack(actor, target, 1.5);
-      return `${actor.name} used Power Strike on ${target.name} for ${damage.toFixed(2)} damage.`;
+    if (skill.target === 'enemy' && skill.damageMultiplier !== undefined) {
+      const damage = this.attack(actor, target, skill.damageMultiplier, skill.attackStat);
+      return `${actor.name} used ${skill.name} on ${target.name} for ${damage.toFixed(2)} damage.`;
     }
 
     if (skill.id === 'mend') {
@@ -343,19 +353,13 @@ export class Battle {
       return `${actor.name} used Mend on ${target.name}, restoring ${restored} HP.`;
     }
 
-    if (skill.id === 'arcane-blast') {
-      const damage = Math.max(1, 10 + (actor.int - target.wil) * 5);
-      target.currentHp = Math.max(0, target.currentHp - damage);
-      return `${actor.name} used Arcane Blast on ${target.name} for ${damage} damage.`;
-    }
-
-    if (skill.id === 'volley') {
-      const damage = Math.max(1, Math.round(actor.str * 2));
+    if (skill.target === 'allEnemies' && skill.damageMultiplier !== undefined) {
       const targets = this.enemies.filter((enemy) => enemy.currentHp > 0);
-      targets.forEach((enemy) => {
-        enemy.currentHp = Math.max(0, enemy.currentHp - damage);
-      });
-      return `${actor.name} used Volley, dealing ${damage} damage to ${targets.length} enemies.`;
+      const totalDamage = targets.reduce(
+        (total, enemy) => total + this.attack(actor, enemy, skill.damageMultiplier, skill.attackStat),
+        0
+      );
+      return `${actor.name} used ${skill.name}, dealing ${totalDamage.toFixed(2)} total damage to ${targets.length} enemies.`;
     }
 
     throw new Error('This skill has no battle effect.');
