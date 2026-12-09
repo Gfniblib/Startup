@@ -133,31 +133,68 @@ const samplePartyTemplates = [
     name: 'Borin Stoneguard',
     heroClass: 'Warrior',
     race: 'Dwarf',
+    devotion: 'Wind',
     stats: { str: 5, con: 5, dex: 2, int: 2, wil: 3, spd: 3, hp: 70, mp: 10 },
   },
   {
     name: 'Lyra Moonweaver',
     heroClass: 'Mage',
     race: 'Elf',
+    devotion: 'Cloud',
     stats: { str: 2, con: 2, dex: 3, int: 5, wil: 5, spd: 3, hp: 40, mp: 35 },
   },
   {
     name: 'Tarin Quickstep',
     heroClass: 'Ranger',
     race: 'Human',
+    devotion: 'Rain',
     stats: { str: 4, con: 3, dex: 5, int: 3, wil: 3, spd: 5, hp: 50, mp: 15 },
+  },
+  {
+    name: 'Mira Dawnward',
+    heroClass: 'Cleric',
+    race: 'Human',
+    devotion: 'Sun',
+    stats: { str: 2, con: 4, dex: 3, int: 5, wil: 4, spd: 3, hp: 55, mp: 25 },
   },
 ];
 
-export function createSamplePartyMembers() {
-  return samplePartyTemplates.map(({ name, heroClass, race, stats }) => {
+export function createSamplePartyMembers(level = 1) {
+  const partyLevel = Math.min(10, Math.max(1, Math.floor(Number(level) || 1)));
+  const levelsAboveOne = partyLevel - 1;
+  const statGrowth = Math.floor(levelsAboveOne / 2);
+  const hpGrowth = levelsAboveOne * 5;
+  const mpGrowth = Math.floor(levelsAboveOne * 1.5);
+  const party = samplePartyTemplates.map(({ name, heroClass, race, devotion, stats }) => {
     const character = new Character(name, heroClass, race);
-    Object.assign(character, stats, {
-      currentHp: stats.hp,
-      currentMp: stats.mp,
+    const levelStats = {
+      ...stats,
+      str: stats.str + statGrowth,
+      con: stats.con + statGrowth,
+      dex: stats.dex + statGrowth,
+      int: stats.int + statGrowth,
+      wil: stats.wil + statGrowth,
+      spd: stats.spd + statGrowth,
+      hp: stats.hp + hpGrowth,
+      mp: stats.mp + mpGrowth,
+    };
+    Object.assign(character, levelStats, {
+      devotion,
+      level: partyLevel,
+      xpToNextLevel: 100 * partyLevel ** 1.2,
+      currentHp: levelStats.hp,
+      currentMp: levelStats.mp,
     });
+    character.refreshSkills();
     return character;
   });
+
+  for (let index = party.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [party[index], party[swapIndex]] = [party[swapIndex], party[index]];
+  }
+
+  return party.slice(0, 3);
 }
 
 export class Enemy {

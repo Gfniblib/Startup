@@ -189,7 +189,10 @@ export function Game({
     const battle = new Battle({
       environment: location,
       weather: battleWeather,
-      playerCharacters: [playerCharacter, ...createSamplePartyMembers()],
+      playerCharacters: [
+        playerCharacter,
+        ...createSamplePartyMembers(playerCharacter.level),
+      ],
       enemies: Array.from({ length: 4 }, () => {
         const { EnemyType, displayName } = enemyTypes[
           Math.floor(Math.random() * enemyTypes.length)
