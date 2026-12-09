@@ -756,7 +756,7 @@ function drawStats(context, characters, side) {
     context.fillStyle = '#ffffff';
     context.fillText(character.name, x + textPadding, y + panelHeight * 0.32, panelWidth - textPadding * 2);
     context.fillText(
-      `HP: ${character.currentHp}/${character.hp}  MP: ${character.currentMp}/${character.mp}`,
+      `HP: ${Math.trunc(character.currentHp)}/${Math.trunc(character.hp)}  MP: ${Math.trunc(character.currentMp)}/${Math.trunc(character.mp)}`,
       x + textPadding,
       y + panelHeight * 0.72,
       panelWidth - textPadding * 2
@@ -785,8 +785,8 @@ function drawActorStats(context, actor) {
     ['INT', actor.int],
     ['WIL', actor.wil],
     ['SPD', actor.spd],
-    ['HP', `${actor.currentHp}/${actor.hp}`],
-    ['MP', `${actor.currentMp}/${actor.mp}`],
+    ['HP', `${Math.trunc(actor.currentHp)}/${Math.trunc(actor.hp)}`],
+    ['MP', `${Math.trunc(actor.currentMp)}/${Math.trunc(actor.mp)}`],
   ];
 
   context.save();
@@ -807,7 +807,8 @@ function drawActorStats(context, actor) {
     const columnWidth = (panelWidth - padding * 2) / 2;
     const statX = x + padding + column * columnWidth;
     const statY = y + padding + fontSize * 1.6 + row * fontSize * 1.35;
-    context.fillText(`${label}: ${value}`, statX, statY, columnWidth - 4);
+    const displayValue = typeof value === 'number' ? Math.trunc(value) : value;
+    context.fillText(`${label}: ${displayValue}`, statX, statY, columnWidth - 4);
   });
   context.restore();
 }
