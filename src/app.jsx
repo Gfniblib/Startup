@@ -14,7 +14,7 @@ export default function App() {
   const [playerCharacter, setPlayerCharacter] = useState(null);
   const [characterSaveError, setCharacterSaveError] = useState('');
   const [playerCount, setPlayerCount] = useState(0);
-  const [characterAnnouncement, setCharacterAnnouncement] = useState('');
+  const [characterAnnouncement, setCharacterAnnouncement] = useState(null);
 
   useEffect(() => {
     function handleGameEvent(event) {
@@ -25,7 +25,9 @@ export default function App() {
         event.type === GameEvent.CharacterCreated
         && typeof event.value?.player === 'string'
       ) {
-        setCharacterAnnouncement(`${event.value.player} has started their adventure.`);
+        setCharacterAnnouncement({
+          message: `${event.value.player} has started their adventure.`,
+        });
       }
     }
 
@@ -45,6 +47,15 @@ export default function App() {
 
     return () => GameNotifier.removeHandler(handleGameEvent);
   }, []);
+
+  useEffect(() => {
+    if (!characterAnnouncement) {
+      return undefined;
+    }
+
+    const timeoutId = window.setTimeout(() => setCharacterAnnouncement(null), 5000);
+    return () => window.clearTimeout(timeoutId);
+  }, [characterAnnouncement]);
 
   async function handleAccountAuthenticated(username) {
     setAccountName(username);
@@ -69,7 +80,9 @@ export default function App() {
   async function handleCharacterCreated(character) {
     setPlayerCharacter(character);
     setCharacterSaveError('');
-    setCharacterAnnouncement(`${character.name} has started their adventure.`);
+    setCharacterAnnouncement({
+      message: `${character.name} has started their adventure.`,
+    });
     GameNotifier.broadcastEvent(
       character.name,
       GameEvent.CharacterCreated,
@@ -201,7 +214,7 @@ export default function App() {
             <Container as="main" className="page-content flex-grow-1">
                 {characterAnnouncement && (
                     <Alert variant="success" role="status">
-                        {characterAnnouncement}
+                        {characterAnnouncement.message}
                     </Alert>
                 )}
                 <Row className="gy-3 gx-lg-3 gy-lg-3">
