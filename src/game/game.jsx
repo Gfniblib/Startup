@@ -309,6 +309,13 @@ export function Game({
       playerCharacter.xpToNextLevel = xpToNextLevel;
       playerCharacter.refreshSkills();
 
+      battle.playerCharacters.forEach((character) => {
+        character.currentHp = character.hp;
+        character.currentMp = character.mp;
+        character.initiative = 0;
+        character.isDefending = false;
+      });
+
       onCharacterUpdated(playerCharacter);
       setBattleMessage(
         `${playerCharacter.name} earned ${earnedXp} XP${levelsGained > 0
