@@ -386,6 +386,11 @@ export function drawBattleScene(context, battle, scene = {}) {
   const { width, height } = context.canvas;
   const playerOffset = scene.playerOffset ?? 0;
 
+  if (!cloud.complete) {
+    redrawWhenImageSettles(cloud, context, battle, scene);
+    return;
+  }
+
   if (!sand.complete) {
     redrawWhenImageSettles(sand, context, battle, scene);
     return;
@@ -402,9 +407,12 @@ export function drawBattleScene(context, battle, scene = {}) {
   // Reset the canvas
   context.clearRect(0, 0, width, height);
 
-  // Fill in skybox
-  context.fillStyle = '#97b2e0';
-  context.fillRect(0, 0, width, height);
+  if (cloud.naturalWidth > 0) {
+    context.drawImage(cloud, 0, 0, width, height);
+  } else {
+    context.fillStyle = '#97b2e0';
+    context.fillRect(0, 0, width, height);
+  }
 
   //Scene floor
   render(context, battle);
@@ -457,9 +465,11 @@ function redrawWhenImageSettles(image, context, battle, scene) {
 const sand = new Image();
 const sandSmall = new Image();
 const rock = new Image();
+const cloud = new Image();
 rock.src = '/rock.png';
 sandSmall.src = '/lorebound_sand_super_small.jpg';
 sand.src = '/lorebound_sand.jpg';
+cloud.src = '/lorebound_cloud.jpeg';
 const angle = -2 * Math.PI / 180;
 const cosA = Math.cos(angle);
 const sinA = Math.sin(angle);
