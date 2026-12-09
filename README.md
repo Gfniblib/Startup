@@ -143,9 +143,9 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [x] **Backend listens for WebSocket connection** - Also working based off of the simon websocket project.
+- [x] **Frontend makes WebSocket connection** - Based off of the websocket simon project and it's working.
+- [x] **Data sent over WebSocket connection** - Yes it is working I checked using the active player count.-
+- [x] **WebSocket data displayed** - In the bottom right there is an active player count.
+- [x] **Application is fully functional** - I think I have a working version of what I wanted. There is a lot more I want to do with it with graphics, UI, and more content and all that, but I feel that I was able to use the systems that we learned in this class to make what I wanted to have.
