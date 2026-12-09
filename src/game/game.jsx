@@ -599,10 +599,18 @@ export function Game({
             )}
             {!battleStarted && (
               <div className="game-start-actions">
-                <button className="game-start-button" type="button" onClick={() => startBattle('namarran-wastes')}>
+                <button
+                  className="game-start-button game-start-button--namarran"
+                  type="button"
+                  onClick={() => startBattle('namarran-wastes')}
+                >
                   Namarran Wastes
                 </button>
-                <button className="game-start-button" type="button" onClick={() => startBattle('barren-peaks')}>
+                <button
+                  className="game-start-button game-start-button--barren"
+                  type="button"
+                  onClick={() => startBattle('barren-peaks')}
+                >
                   Barren Peaks
                 </button>
               </div>

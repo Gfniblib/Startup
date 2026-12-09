@@ -428,14 +428,26 @@ export function drawWaitingScreen(context) {
   const { width, height } = context.canvas;
 
   context.clearRect(0, 0, width, height);
-  context.fillStyle = '#202938';
-  context.fillRect(0, 0, width, height);
+  if (mapImage.complete && mapImage.naturalWidth > 0) {
+    context.drawImage(mapImage, 0, 0, width, height);
+  } else {
+    context.fillStyle = '#202938';
+    context.fillRect(0, 0, width, height);
+    if (!mapImage.complete) {
+      redrawWaitingScreenWhenImageSettles(context);
+    }
+  }
+}
 
-  context.fillStyle = '#ffffff';
-  context.font = 'bold 36px sans-serif';
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillText('Waiting for battle...', width / 2, height / 2);
+function redrawWaitingScreenWhenImageSettles(context) {
+  const redraw = () => {
+    mapImage.removeEventListener('load', redraw);
+    mapImage.removeEventListener('error', redraw);
+    drawWaitingScreen(context);
+  };
+
+  mapImage.addEventListener('load', redraw);
+  mapImage.addEventListener('error', redraw);
 }
 
 export function updateBattleScene(scene, deltaTime) {
@@ -466,10 +478,12 @@ const sand = new Image();
 const sandSmall = new Image();
 const rock = new Image();
 const cloud = new Image();
+const mapImage = new Image();
 rock.src = '/rock.png';
 sandSmall.src = '/lorebound_sand_super_small.jpg';
 sand.src = '/lorebound_sand.jpg';
 cloud.src = '/lorebound_cloud.jpeg';
+mapImage.src = '/lorebound_map.jpeg';
 const angle = -2 * Math.PI / 180;
 const cosA = Math.cos(angle);
 const sinA = Math.sin(angle);
