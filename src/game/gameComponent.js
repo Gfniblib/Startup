@@ -23,7 +23,7 @@ export class Character {
     this.initiative = 0;
     this.initiativeTieBreaker = Math.random();
     this.isDefending = false;
-    this.skills = getClassSkills(heroClass);
+    this.refreshSkills();
 
     this.strChance = 50; // TODO
     this.conChance = 50;
@@ -34,45 +34,95 @@ export class Character {
     this.hpChance = 50;
     this.mpChance = 50;
   }
+
+  refreshSkills() {
+    this.skills = getClassSkills(this.heroClass, this.level);
+  }
 }
 
-function getClassSkills(heroClass) {
-  const skillByClass = {
-    Warrior: {
-      id: 'power-strike',
-      name: 'Power Strike',
-      description: 'Deal STR × 1.5 physical damage. Costs 5 MP.',
-      target: 'enemy',
-      mpCost: 5,
-      damageMultiplier: 1.5,
-    },
-    Cleric: {
-      id: 'mend',
-      name: 'Mend',
-      description: 'Restore 10 HP plus healing based on INT. Costs 5 MP.',
-      target: 'ally',
-      mpCost: 5,
-    },
-    Mage: {
-      id: 'arcane-blast',
-      name: 'Arcane Blast',
-      description: 'Deal INT × 2 magic damage. Costs 5 MP.',
-      target: 'enemy',
-      mpCost: 7,
-      attackStat: 'int',
-      damageMultiplier: 2,
-    },
-    Ranger: {
-      id: 'volley',
-      name: 'Volley',
-      description: 'Deal STR × 2 damage to all enemies. Costs 5 MP.',
-      target: 'allEnemies',
-      mpCost: 8,
-      damageMultiplier: 1.2,
-    },
+function getClassSkills(heroClass, level = 1) {
+  const skillsByClass = {
+    Warrior: [
+      {
+        id: 'power-strike',
+        name: 'Power Strike',
+        description: 'Deal STR × 1.5 physical damage. Costs 5 MP.',
+        target: 'enemy',
+        mpCost: 5,
+        damageMultiplier: 1.5,
+      },
+      {
+        id: 'sunder-armor',
+        name: 'Sunder Armor',
+        description: 'Reduce one enemy DEF by 10% for the battle. Costs 8 MP.',
+        target: 'enemy',
+        mpCost: 8,
+        effect: 'reduceDefense',
+      },
+    ],
+    Cleric: [
+      {
+        id: 'mend',
+        name: 'Mend',
+        description: 'Restore 10 HP plus healing based on INT. Costs 5 MP.',
+        target: 'ally',
+        mpCost: 5,
+      },
+      {
+        id: 'party-heal',
+        name: 'Party Heal',
+        description: 'Restore INT × 0.3 HP to each living ally. Costs 10 MP.',
+        target: 'allAllies',
+        mpCost: 10,
+        healingMultiplier: 0.3,
+      },
+    ],
+    Mage: [
+      {
+        id: 'arcane-blast',
+        name: 'Arcane Blast',
+        description: 'Deal INT × 2 magic damage. Costs 5 MP.',
+        target: 'enemy',
+        mpCost: 7,
+        attackStat: 'int',
+        damageMultiplier: 2,
+      },
+      {
+        id: 'arcane-barrage',
+        name: 'Arcane Barrage',
+        description: 'Hit random enemies 3 times for INT × 0.7 damage each. Costs 8 MP.',
+        target: 'randomEnemies',
+        mpCost: 8,
+        attackStat: 'int',
+        damageMultiplier: 0.7,
+        hitCount: 3,
+      },
+    ],
+    Ranger: [
+      {
+        id: 'volley',
+        name: 'Volley',
+        description: 'Deal STR × 2 damage to all enemies. Costs 5 MP.',
+        target: 'allEnemies',
+        mpCost: 8,
+        damageMultiplier: 1.2,
+      },
+      {
+        id: 'double-shot',
+        name: 'Double Shot',
+        description: 'Hit one enemy twice for STR × 1 damage each. Costs 7 MP.',
+        target: 'enemy',
+        mpCost: 7,
+        damageMultiplier: 1,
+        hitCount: 2,
+      },
+    ],
   };
+  const classSkills = skillsByClass[heroClass] ?? [];
 
-  return skillByClass[heroClass] ? [{ ...skillByClass[heroClass] }] : [];
+  return classSkills
+    .filter((skill, index) => index === 0 || level >= 5)
+    .map((skill) => ({ ...skill }));
 }
 
 const samplePartyTemplates = [
@@ -341,9 +391,23 @@ export class Battle {
 
     actor.currentMp -= skill.mpCost;
 
+    if (skill.effect === 'reduceDefense') {
+      const currentDefense = target.def ?? target.con;
+      const reducedDefense = Math.max(0, currentDefense * 0.9);
+      target.def = reducedDefense;
+      return `${actor.name} used ${skill.name} on ${target.name}, reducing DEF by 10%.`;
+    }
+
     if (skill.target === 'enemy' && skill.damageMultiplier !== undefined) {
-      const damage = this.attack(actor, target, skill.damageMultiplier, skill.attackStat);
-      return `${actor.name} used ${skill.name} on ${target.name} for ${damage.toFixed(2)} damage.`;
+      const damages = [];
+      for (let hit = 0; hit < (skill.hitCount ?? 1) && target.currentHp > 0; hit += 1) {
+        damages.push(this.attack(actor, target, skill.damageMultiplier, skill.attackStat));
+      }
+      const totalDamage = damages.reduce((total, damage) => total + damage, 0);
+
+      return damages.length > 1
+        ? `${actor.name} used ${skill.name} on ${target.name} for ${totalDamage.toFixed(2)} total damage across ${damages.length} hits.`
+        : `${actor.name} used ${skill.name} on ${target.name} for ${totalDamage.toFixed(2)} damage.`;
     }
 
     if (skill.id === 'mend') {
@@ -351,6 +415,35 @@ export class Battle {
       const restored = Math.max(0, Math.min(healing, target.hp - target.currentHp));
       target.currentHp += restored;
       return `${actor.name} used Mend on ${target.name}, restoring ${restored} HP.`;
+    }
+
+    if (skill.target === 'randomEnemies' && skill.damageMultiplier !== undefined) {
+      const hits = [];
+      for (let hit = 0; hit < skill.hitCount; hit += 1) {
+        const livingEnemies = this.enemies.filter((enemy) => enemy.currentHp > 0);
+        if (livingEnemies.length === 0) {
+          break;
+        }
+
+        const enemy = livingEnemies[Math.floor(Math.random() * livingEnemies.length)];
+        const damage = this.attack(actor, enemy, skill.damageMultiplier, skill.attackStat);
+        hits.push(`${enemy.name} (${damage.toFixed(2)})`);
+      }
+      return `${actor.name} used ${skill.name}: ${hits.join(', ')}.`;
+    }
+
+    if (skill.target === 'allAllies' && skill.healingMultiplier !== undefined) {
+      const healing = Math.round(actor.int * skill.healingMultiplier * 100) / 100;
+      const totalRestored = this.playerCharacters.reduce((total, ally) => {
+        if (ally.currentHp <= 0) {
+          return total;
+        }
+
+        const restored = Math.max(0, Math.min(healing, ally.hp - ally.currentHp));
+        ally.currentHp += restored;
+        return total + restored;
+      }, 0);
+      return `${actor.name} used ${skill.name}, restoring ${totalRestored.toFixed(2)} HP to the party.`;
     }
 
     if (skill.target === 'allEnemies' && skill.damageMultiplier !== undefined) {

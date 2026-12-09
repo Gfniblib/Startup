@@ -333,6 +333,7 @@ function restoreCharacter(savedCharacter) {
     savedCharacter.race
   );
   Object.assign(character, savedCharacter);
+  character.refreshSkills();
   return character;
 }
 

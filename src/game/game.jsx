@@ -264,6 +264,7 @@ export function Game({
         levelsGained += 1;
       }
       playerCharacter.xpToNextLevel = xpToNextLevel;
+      playerCharacter.refreshSkills();
 
       onCharacterUpdated(playerCharacter);
       setBattleMessage(
@@ -321,7 +322,11 @@ export function Game({
     setSelectedSkill(skill);
     setSelectingSkill(false);
 
-    if (skill.target === 'allEnemies') {
+    if (
+      skill.target === 'allEnemies'
+      || skill.target === 'allAllies'
+      || skill.target === 'randomEnemies'
+    ) {
       useSelectedSkill(skill);
     } else if (skill.target === 'ally') {
       setSelectingAlly(true);
