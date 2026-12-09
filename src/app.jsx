@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './app.css';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
-import { Card, Col, Container, Nav, Row } from 'react-bootstrap';
+import { Alert, Card, Col, Container, Nav, Row } from 'react-bootstrap';
 import { Login } from './login/login';
 import { Game } from './game/game';
 import { GameEvent, GameNotifier } from './game/gameNotifier';
@@ -14,23 +14,36 @@ export default function App() {
   const [playerCharacter, setPlayerCharacter] = useState(null);
   const [characterSaveError, setCharacterSaveError] = useState('');
   const [playerCount, setPlayerCount] = useState(0);
+  const [characterAnnouncement, setCharacterAnnouncement] = useState('');
 
   useEffect(() => {
-    function handlePlayerCount(event) {
+    function handleGameEvent(event) {
       if (event.type === GameEvent.PlayerCount && Number.isInteger(event.value?.count)) {
         setPlayerCount(event.value.count);
       }
+      if (
+        event.type === GameEvent.CharacterCreated
+        && typeof event.value?.player === 'string'
+      ) {
+        setCharacterAnnouncement(`${event.value.player} has started their adventure.`);
+      }
     }
 
-    GameNotifier.addHandler(handlePlayerCount);
+    GameNotifier.addHandler(handleGameEvent);
     const currentCount = [...GameNotifier.events]
       .reverse()
       .find((event) => event.type === GameEvent.PlayerCount);
     if (currentCount) {
-      handlePlayerCount(currentCount);
+      handleGameEvent(currentCount);
+    }
+    const latestCharacterAnnouncement = [...GameNotifier.events]
+      .reverse()
+      .find((event) => event.type === GameEvent.CharacterCreated);
+    if (latestCharacterAnnouncement) {
+      handleGameEvent(latestCharacterAnnouncement);
     }
 
-    return () => GameNotifier.removeHandler(handlePlayerCount);
+    return () => GameNotifier.removeHandler(handleGameEvent);
   }, []);
 
   async function handleAccountAuthenticated(username) {
@@ -56,6 +69,12 @@ export default function App() {
   async function handleCharacterCreated(character) {
     setPlayerCharacter(character);
     setCharacterSaveError('');
+    setCharacterAnnouncement(`${character.name} has started their adventure.`);
+    GameNotifier.broadcastEvent(
+      character.name,
+      GameEvent.CharacterCreated,
+      { player: character.name }
+    );
 
     if (!accountName) {
       return;
@@ -180,6 +199,11 @@ export default function App() {
             </header>
 
             <Container as="main" className="page-content flex-grow-1">
+                {characterAnnouncement && (
+                    <Alert variant="success" role="status">
+                        {characterAnnouncement}
+                    </Alert>
+                )}
                 <Row className="gy-3 gx-lg-3 gy-lg-3">
                     <Col xs={12} lg={9} className="order-2 order-lg-1">
                         <Routes>

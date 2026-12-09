@@ -382,14 +382,6 @@ export class Battle {
   }
 }
 
-export function testDelayedPlayerHelpMessage() {
-  const delay = Math.floor(Math.random() * (60000 - 30000 + 1)) + 30000;
-
-  return new Promise((resolve) => {
-    setTimeout(() => resolve('+30 XP for helping another player!'), delay);
-  });
-}
-
 export function drawBattleScene(context, battle, scene = {}) {
   const { width, height } = context.canvas;
   const playerOffset = scene.playerOffset ?? 0;

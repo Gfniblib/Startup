@@ -10,7 +10,6 @@ import {
   createSamplePartyMembers,
   drawBattleScene,
   drawWaitingScreen,
-  testDelayedPlayerHelpMessage,
 } from './gameComponent';
 
 export function Game({
@@ -20,7 +19,6 @@ export function Game({
   onCharacterDefeated,
 }) {
   const canvasRef = useRef(null);
-  const [playerHelpMessage, setPlayerHelpMessage] = useState('');
   const [weather, setWeather] = useState(null);
   const [weatherError, setWeatherError] = useState('');
   const [weatherLocation, setWeatherLocation] = useState('namarran-wastes');
@@ -107,24 +105,6 @@ export function Game({
 
     return () => window.clearTimeout(timer);
   }, [battleStarted, battle, currentTurn, battleEnded]);
-
-  useEffect(() => {
-    if (!playerCharacter) {
-      return undefined;
-    }
-
-    let isMounted = true;
-
-    testDelayedPlayerHelpMessage().then((message) => {
-      if (isMounted) {
-        setPlayerHelpMessage(message);
-      }
-    });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [playerCharacter]);
 
   useEffect(() => {
     let isMounted = true;
@@ -688,17 +668,6 @@ export function Game({
               <p>{weatherError || 'Loading weather...'}</p>
             )}
             {weatherError && weather && <p role="status">{weatherError} Showing the last available update.</p>}
-          </Card>
-        </Col>
-
-        <Col xs={12}>
-          <Card as="section" className="content-section">
-            <p>A test message will appear after a random delay of 30 to 60 seconds.</p>
-            {playerHelpMessage && (
-              <Alert variant="success" role="status">
-                {playerHelpMessage}
-              </Alert>
-            )}
           </Card>
         </Col>
 

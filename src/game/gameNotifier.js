@@ -3,6 +3,7 @@ const GameEvent = {
   End: 'gameEnd',
   Start: 'gameStart',
   PlayerCount: 'playerCount',
+  CharacterCreated: 'characterCreated',
 };
 
 class EventMessage {
